@@ -38,9 +38,9 @@ Each of the 130 tasks was attempted five times.
 | 2/5 | 10 | 7.7% |
 | 3/5 | 11 | 8.5% |
 | 4/5 | 17 | 13.1% |
+| 5/5 | 20 | 15.4% |
 
 The complete per-task table is available in [per_task_results_5trials.csv](../results/per_task_results_5trials.csv).
-| 5/5 | 20 | 15.4% |
 
 - 72/130 tasks (55.4%) had at most one success.
 - 37/130 tasks (28.5%) had at least four successes.
@@ -77,7 +77,16 @@ These examples motivate follow-up video analysis but do not establish a general 
 - Video archive: 362 MP4 files, representing 181 selected episodes with Scene and Wrist pairs.
 - The selected videos cover 71 successful and 110 timeout episodes. They are not a complete recording of all 650 episodes.
 
-A timeout means that the success predicate was not reached before the episode horizon. The label alone does not identify whether the underlying cause was visual grounding, object localization, approach motion, grasp/contact, manipulation, placement or multi-step planning.
+### Representative Task 07 excerpts
+
+The repository includes two 12-second Scene/Wrist excerpts for LIBERO-90 Task 07, `open the top drawer of the cabinet`:
+
+- Success: episode 04, initial-state index 4, success after 258/400 control steps.
+- Timeout: episode 00, initial-state index 0, reached 400/400 control steps without success.
+
+Task 07 had 1/5 successes overall. The clips are from different initial states and are not a paired controlled comparison. They are included to make the rollout behavior inspectable, not to support a causal explanation. The timeout label alone does not identify whether the underlying cause was visual grounding, object localization, approach motion, grasp/contact, manipulation, placement or multi-step planning. See [video provenance and links](../media/videos/README.md).
+
+A timeout means that the success predicate was not reached before the episode horizon.
 
 ## 6. Statistical cautions
 
