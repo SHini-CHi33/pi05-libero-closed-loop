@@ -6,7 +6,7 @@ This directory contains compact, reviewed figures for the completed 10K-step, ba
 
 - figures/suite_success_rates.svg — success rate for each of the five LIBERO suites.
 - figures/task_success_distribution.svg — distribution of task-level outcomes across 130 tasks.
-- figures/training_loss_by_1k_steps.svg — mean training loss in 1,000-step segments.
+- figures/training_loss_10k_actual.svg — original curve with all 10,000 per-step loss records and the original 50-step moving average, sourced from the training run's loss-curve SVG.
 
 The charts are derived from the CSV summary and recorded training-loss data. Their source values and limitations are documented in [the results analysis](../docs/results_analysis.md).
 
