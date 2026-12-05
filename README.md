@@ -67,6 +67,16 @@ This is a **LoRA-enabled** configuration, not a claim that only the low-rank ada
 
 The evaluation archive contains 362 MP4 files: paired Scene and Wrist recordings for 181 selected episodes (71 successes and 110 timeouts). This is a selected subset, not a recording of every episode. See the [full results analysis](docs/results_analysis.md) and [evaluation protocol](docs/evaluation_protocol.md).
 
+## Representative closed-loop videos
+
+Two 12-second Scene/Wrist excerpts are included for **LIBERO-90 Task 07 — open the top drawer of the cabinet**:
+
+| Success example | Timeout example |
+|---|---|
+| [Episode 04 · initial state 4 · 258/400 steps](media/videos/libero90_task07_open_top_drawer_success.mp4) | [Episode 00 · initial state 0 · 400/400 steps](media/videos/libero90_task07_open_top_drawer_timeout.mp4) |
+
+These are two different initial states, not a matched comparison. Task 07 achieved 1/5 successes in this run. The timeout label only means the task was not completed within 400 control steps; it does not identify the physical failure cause. See [video provenance and notes](media/videos/README.md).
+
 ## Reproduction and artifacts
 
 This repository is an experiment record and documentation layer around the upstream OpenPI and LIBERO projects; it is not a fork or replacement for either codebase. The 8.9 GB model checkpoint, raw dataset and complete video archive are not committed here. The checkpoint is retained separately on the training server; public repository artifacts contain reviewed summaries and compact figures only.
