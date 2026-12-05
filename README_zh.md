@@ -49,9 +49,9 @@
 | 计算设备 | 1 × NVIDIA A100 40GB |
 | 训练目标 | 基于演示数据的监督式 Flow Matching |
 
-训练记录中的 Loss 从首个记录 step 的 0.0916 下降到 step 9,999 的 0.0274，下降约 70.1%。按 200-step 窗口平滑后，后半程进入较低且变化较慢的区间。step 9,923 曾出现一次孤立尖峰（Loss 0.2189，Gradient Norm 22.268），下一步恢复到相邻步骤附近。详见[方法与训练记录](docs/method.md)。
+图中直接绘制了原始训练 CSV 的全部 10,000 个逐 step Loss 数值，并叠加原始 50-step 移动平均。Loss 从 step 0 的 0.0916 下降到 step 9,999 的 0.0274，下降约 70.1%。step 9,923 曾出现一次孤立尖峰（Loss 0.2189，Gradient Norm 22.268），下一步恢复到相邻步骤附近。详见[方法与训练记录](docs/method.md)。
 
-![每 1000 步平均训练 Loss](media/figures/training_loss_by_1k_steps.svg)
+![10,000 个真实 step 的训练 Loss 与 50-step 移动平均](media/figures/training_loss_10k_actual.svg)
 
 这里的准确描述是 **LoRA-enabled 配置**，不能将其简化成“只有 LoRA 低秩矩阵参与训练”；实际更新参数由配置中的 trainable/freeze filter 决定。本次是基于演示数据的监督式 Flow Matching，不是在线强化学习。
 
