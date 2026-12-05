@@ -79,10 +79,12 @@ These examples motivate follow-up video analysis but do not establish a general 
 
 ### Representative Task 07 excerpts
 
-The repository includes two 12-second Scene/Wrist excerpts for LIBERO-90 Task 07, `open the top drawer of the cabinet`:
+The repository includes the original, un-re-encoded Scene and Wrist recordings for LIBERO-90 Task 07, `open the top drawer of the cabinet`:
 
-- Success: episode 04, initial-state index 4, success after 258/400 control steps.
-- Timeout: episode 00, initial-state index 0, reached 400/400 control steps without success.
+- Success: episode 04, initial-state index 4, success after 258/400 control steps; Scene and Wrist are each 224×224 at 10 fps, 25.8 seconds long.
+- Timeout: episode 00, initial-state index 0, reached 400/400 control steps without success; Scene and Wrist are each 224×224 at 10 fps, 40 seconds long.
+
+The two views are stored as separate original MP4s; they were not resized, downsampled or re-encoded.
 
 Task 07 had 1/5 successes overall. The clips are from different initial states and are not a paired controlled comparison. They are included to make the rollout behavior inspectable, not to support a causal explanation. The timeout label alone does not identify whether the underlying cause was visual grounding, object localization, approach motion, grasp/contact, manipulation, placement or multi-step planning. See [video provenance and links](../media/videos/README.md).
 
