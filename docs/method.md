@@ -2,80 +2,73 @@
 
 ## Objective
 
-Test whether adapting pretrained π0.5 on LIBERO demonstrations changes closed-loop manipulation performance. This is supervised demonstration-based fine-tuning, not online reinforcement learning; no LIBERO reward is used to update the policy during this run.
+Adapt a pretrained π0.5 policy on LIBERO demonstrations and evaluate the resulting policy through closed-loop task execution. This is supervised demonstration-based fine-tuning, not online reinforcement learning: no simulator reward was used to update the policy during this training run.
 
 ## Data and preprocessing
 
 - Dataset: physical-intelligence/libero.
-- The training data configuration uses task-derived prompts and LIBERO normalization assets.
+- The training data configuration uses task-derived language prompts and LIBERO normalization assets.
 - extra_delta_transform=False because the LIBERO action representation is already in the intended delta convention.
-- Raw data are not redistributed here. Follow the dataset's access and license requirements.
+- Raw demonstrations are not redistributed in this repository. Follow the dataset's access and license requirements.
 
 ## Model configuration
 
-The OpenPI training configuration is named pi05_libero_lora:
+The OpenPI training configuration is named pi05_libero_lora.
 
-| Component | Variant |
+| Component | Recorded variant |
 |---|---|
 | Policy | π0.5 (pi05=True) |
 | PaliGemma | gemma_2b_lora |
 | Action Expert | gemma_300m_lora |
 | Action horizon | 10 |
+| Model action dimension | 32 |
 
-The model uses LoRA-enabled variants plus the configured freeze filter. Do not describe this run as training only adapter matrices.
+The model uses LoRA-enabled variants together with a configured trainable/freeze filter. Do not describe the run as updating only low-rank adapter matrices. The filter determines the full set of trainable parameters.
 
-Recorded shape-only parameter count:
-- Total: 3,403,421,456
-- Marked trainable: 466,957,072
-- Marked frozen: 2,936,464,384
+## Completed training run
 
-These are configuration-time counts, not a claim that all trainable parameters are LoRA matrices.
-
-## Training snapshot
-
-| Hyperparameter | Value |
+| Hyperparameter / artifact | Value |
 |---|---:|
-| Steps | 30,000 |
-| Batch size | 1 |
-| Warmup | 10,000 steps |
-| Peak LR | 5e-5 |
-| Decay steps | 1,000,000 |
-| Decay LR | 5e-5 |
-| Gradient clipping norm | 1.0 |
-| EMA decay | None |
+| Training steps | **10,000** |
+| Batch size | **16** |
+| Accelerator | 1 × NVIDIA A100 40GB |
+| Initial logged loss | 0.0916 |
+| Final logged loss (step 9,999) | 0.0274 |
+| Relative reduction from first to final logged loss | about 70.1% |
+| Checkpoint identifier | base_lora_full_libero_bs16_10k_xla0_20261203_222120 / step 9999 |
 
-The configured peak and decay learning rates are equal; do not describe this as a conventional decay to a lower final learning rate.
+The loss curve decreases sharply in the early phase and changes more slowly in the later phase. The mean loss by 1,000-step segment is provided in the repository figure. One isolated event appears at step 9,923 (loss 0.2189; gradient norm 22.268); the following step returns to the surrounding range. This single event is not, by itself, evidence of sustained divergence.
 
-A complete 30K-step loss log was not retained. A few terminal observations are not a substitute for the full curve and are not presented as one.
+![Mean training loss by 1,000-step segment](../media/figures/training_loss_by_1k_steps.svg)
 
 ## Flow Matching objective
 
-Let a be a demonstrated action target and epsilon sampled noise. The interpolation path is:
+Let a be a demonstrated action target and epsilon a sampled noise vector. The interpolation path is:
 
 $$
-x_t = t epsilon + (1-t)a
+x_t = t \epsilon + (1-t)a
 $$
 
 with target velocity:
 
 $$
-v_t = epsilon-a.
+v_t = \epsilon-a.
 $$
 
-The model predicts the velocity conditioned on observation o and time t:
+The model predicts velocity conditioned on observation o and time t:
 
 $$
-L_FM = E[ || v_theta(x_t,t,o) - (epsilon-a) ||_2^2 ].
+L_{FM} = \mathbb{E}\left[\left\|v_\theta(x_t,t,o)-(\epsilon-a)\right\|_2^2\right].
 $$
 
-This objective fits demonstrated action distributions; it does not directly measure task completion after closed-loop execution.
+This objective fits demonstrated action distributions. It does not directly measure task completion after closed-loop execution.
 
 ## Normalization and action dimensions
 
-Base and Fine-tuned policies must use the same LIBERO normalization assets and client-side observation preprocessing during evaluation. The Base model weights remain pretrained; disclose the use of benchmark-specific normalization assets when describing the setup.
+Base and fine-tuned policies should use the same LIBERO normalization assets and client-side observation preprocessing for a controlled comparison. The Base model weights remain pretrained; benchmark-specific normalization assets should be disclosed when describing such an evaluation.
 
-The recorded OpenPI configuration pads state/action representations to the model's expected dimensions. The LIBERO environment boundary remains seven-dimensional for actions. The additional delta transform is disabled as noted above.
+The recorded OpenPI configuration pads state/action representations to model-expected dimensions. The LIBERO environment boundary remains seven-dimensional for actions, while the model configuration uses action_dim=32. The additional delta transform is disabled as noted above.
 
 ## Interpretation
 
-Training loss, per-task success, aggregate success and videos are different forms of evidence. A small LIBERO Spatial run can reveal trends but cannot establish general improvement across all manipulation tasks.
+Training loss, per-task success, aggregate success and videos are different forms of evidence. A lower supervised Flow Matching loss does not guarantee better closed-loop task success. A matched Base evaluation is required to quantify the effect of this fine-tuning run.
