@@ -23,6 +23,8 @@ This repository documents one fine-tuned run. **It does not contain a matched Ba
 | LIBERO-90 | 90 | 450 | 111 | 339 | 0 | 24.7% |
 | **All five suites** | **130** | **650** | **234** | **416** | **0** | **36.0%** |
 
+[Full 130-task results CSV](results/per_task_results_5trials.csv) · [Suite summary CSV](results/suite_summary_5suite.csv) · [Task distribution CSV](results/task_success_distribution.csv) · [Training loss segment means](results/training_loss_1k_segment_mean.csv)
+
 The episode-weighted five-suite success rate is 36.0%. The first four suites alone have 123/200 successes (61.5%); this is a subset result, not the complete benchmark result. LIBERO-90 accounts for 450/650 episodes and 339/416 timeouts, so it has a large effect on the overall aggregate.
 
 ![Suite-level success rates](media/figures/suite_success_rates.svg)
