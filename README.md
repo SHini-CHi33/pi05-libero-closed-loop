@@ -49,9 +49,9 @@ Across 130 tasks (five trials per task), 59 tasks had 0/5 successes, 20 had 5/5 
 | Accelerator | 1 × NVIDIA A100 40GB |
 | Training objective | Supervised Flow Matching on demonstrations |
 
-The recorded training loss decreased from 0.0916 at the first logged step to 0.0274 at step 9,999 (about 70.1%). The 200-step-smoothed curve enters a lower, slower-changing regime in the latter half of training. One isolated spike was recorded at step 9,923 (loss 0.2189, gradient norm 22.268); the next step returned to the surrounding range. See [method and training notes](docs/method.md).
+The figure plots all 10,000 recorded per-step loss values from the original training CSV, together with the original 50-step moving average. Loss decreased from 0.0916 at step 0 to 0.0274 at step 9,999 (about 70.1%). One isolated spike was recorded at step 9,923 (loss 0.2189, gradient norm 22.268); the next step returned to the surrounding range. See [method and training notes](docs/method.md).
 
-![Mean training loss by 1,000-step segment](media/figures/training_loss_by_1k_steps.svg)
+![Actual per-step training loss with a 50-step moving average](media/figures/training_loss_10k_actual.svg)
 
 This is a **LoRA-enabled** configuration, not a claim that only the low-rank adapter matrices were trainable. The configured trainable filter also determines which parameters are updated. The training objective is demonstration-supervised Flow Matching, not online reinforcement learning.
 
