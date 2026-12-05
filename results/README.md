@@ -1,11 +1,12 @@
 # Results
 
-This directory contains compact, reviewed result summaries for the completed 10K-step, batch-size-16 fine-tuned π0.5 run.
+This directory contains compact, reviewed summaries for the completed 10K-step, batch-size-16 fine-tuned π0.5 run.
 
 ## Files
 
 - suite_summary_5suite.csv — five-suite episode counts, success rates and descriptive Wilson intervals.
 - task_success_distribution.csv — number of tasks grouped by their number of successes out of five trials.
+- training_loss_1k_segment_mean.csv — mean training loss for each 1,000-step segment of the 10K run.
 
 ## Headline result
 
