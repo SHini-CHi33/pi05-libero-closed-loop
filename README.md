@@ -69,11 +69,11 @@ The evaluation archive contains 362 MP4 files: paired Scene and Wrist recordings
 
 ## Representative closed-loop videos
 
-Two 12-second Scene/Wrist excerpts are included for **LIBERO-90 Task 07 — open the top drawer of the cabinet**:
+Original, un-re-encoded Scene and Wrist recordings are included for **LIBERO-90 Task 07 — open the top drawer of the cabinet**:
 
 | Success example | Timeout example |
 |---|---|
-| [Episode 04 · initial state 4 · 258/400 steps](media/videos/libero90_task07_open_top_drawer_success.mp4) | [Episode 00 · initial state 0 · 400/400 steps](media/videos/libero90_task07_open_top_drawer_timeout.mp4) |
+| Episode 04 · initial state 4 · 258/400 steps<br>[Scene · 224×224 · 10 fps · 25.8 s](media/videos/libero90_task07_open_top_drawer_success_scene.mp4) · [Wrist](media/videos/libero90_task07_open_top_drawer_success_wrist.mp4) | Episode 00 · initial state 0 · 400/400 steps<br>[Scene · 224×224 · 10 fps · 40 s](media/videos/libero90_task07_open_top_drawer_timeout_scene.mp4) · [Wrist](media/videos/libero90_task07_open_top_drawer_timeout_wrist.mp4) |
 
 These are two different initial states, not a matched comparison. Task 07 achieved 1/5 successes in this run. The timeout label only means the task was not completed within 400 control steps; it does not identify the physical failure cause. See [video provenance and notes](media/videos/README.md).
 
