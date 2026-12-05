@@ -1,63 +1,83 @@
-# π0.5 在 LIBERO 上的微调与闭环评估
+# π0.5 在 LIBERO 上的 LoRA 微调与闭环评测
 
-**基于 LIBERO 演示数据适配预训练 VLA 模型，并在仿真环境中进行受控闭环评估。**
+**基于 LIBERO 演示数据微调预训练视觉-语言-动作策略，并在仿真环境中进行多任务闭环评测。**
 
-[English](README.md) · [方法](docs/method.md) · [评估协议](docs/evaluation_protocol.md) · [环境配置](docs/environment.md)
+[English](README.md) · [方法说明](docs/method.md) · [评测协议](docs/evaluation_protocol.md) · [完整结果分析](docs/results_analysis.md) · [环境配置](docs/environment.md)
 
-> **项目状态：** 已完成 30,000 steps 演示数据微调；LIBERO 闭环评估与记录管线已经准备好，Base 与 Fine-tuned 的受控对照评估正在进行。只有在 episode 完成并核对后才会填写成功率。
+> **项目状态：五个 Suite 的评测已全部完成。** 当前微调 checkpoint 在 Spatial、Object、Goal、LIBERO-10、LIBERO-90 上共评测 130 个任务、650 个 episode，成功 234 次（36.0%），超时 416 次，记录到的执行错误为 0。
 
-## 研究问题
+## 项目问题
 
-使用 LIBERO 演示数据微调预训练 π0.5，能否提升其**闭环操作成功率**？
+本项目研究使用 LIBERO 演示数据对预训练 π0.5 进行监督微调，并通过机器人与仿真环境连续交互，评估微调策略的闭环任务执行表现。主要评价依据是任务是否完成；训练 Loss 单独报告，不将其等同于任务成功率。
 
-- **Base：** 预训练 π0.5 checkpoint。
-- **Fine-tuned：** 基于 LIBERO 演示数据微调后的 π0.5。
+本仓库记录的是一轮微调模型的实验结果。**当前 10K checkpoint 没有对应的同条件 Base π0.5 评测**，因此不能根据本次结果声称相对于原始预训练模型取得了确定的提升。
 
-比较依据是仿真任务完成情况，而不是只看训练 loss。Base 使用与 Fine-tuned 相同的 LIBERO 观测/动作归一化流程，但模型权重仍是原始预训练 checkpoint。
+## 核心结果
+
+| Suite | 任务数 | Episodes | 成功 | 超时 | 错误 | 成功率 |
+|---|---:|---:|---:|---:|---:|---:|
+| LIBERO-Spatial | 10 | 50 | 25 | 25 | 0 | 50.0% |
+| LIBERO-Object | 10 | 50 | 42 | 8 | 0 | **84.0%** |
+| LIBERO-Goal | 10 | 50 | 36 | 14 | 0 | 72.0% |
+| LIBERO-10 | 10 | 50 | 20 | 30 | 0 | 40.0% |
+| LIBERO-90 | 90 | 450 | 111 | 339 | 0 | 24.7% |
+| **五个 Suite 合计** | **130** | **650** | **234** | **416** | **0** | **36.0%** |
+
+五个 Suite 按 episode 加权后的总体成功率为 36.0%。前四个 Suite 的子集结果为 123/200（61.5%），不能将其称为五 Suite 完整结果。LIBERO-90 占全部 episode 的 450/650，且贡献了 416 次超时中的 339 次，因此对总体加权结果影响很大。
+
+![五个 Suite 成功率](media/figures/suite_success_rates.svg)
+
+在 130 个任务中，每个任务进行了五次尝试：59 个任务为 0/5，20 个任务为 5/5，其余 51 个任务成功 1–4 次。因此逐任务成功率的分辨率较粗（每次尝试对应 20 个百分点）。
+
+![任务成功次数分布](media/figures/task_success_distribution.svg)
 
 ## 微调配置
 
-| 项目 | 配置 |
+| 项目 | 本次记录配置 |
 |---|---|
-| 基础模型 | π0.5 |
+| 基础策略 | π0.5 |
 | 数据集 | physical-intelligence/libero |
+| 微调方式 | OpenPI LoRA-enabled 配置 |
 | PaliGemma | gemma_2b_lora |
 | Action Expert | gemma_300m_lora |
-| 训练步数 | **30,000** |
-| Batch size | **1** |
-| Action horizon | **10** |
-| Warmup steps | **10,000** |
-| 配置的 peak / decay LR | 5e-5 |
-| EMA | 关闭 |
+| 训练步数 | **10,000** |
+| Batch size | **16** |
+| Action horizon | 10 |
+| 模型动作维度 | 32 |
+| 计算设备 | 1 × NVIDIA A100 40GB |
+| 训练目标 | 基于演示数据的监督式 Flow Matching |
 
-这是 **LoRA-enabled** 配置。可训练参数由 freeze-filter 决定，因此不能声称本次实验只训练低秩 adapter 矩阵。记录的 shape-only 参数统计约为 3.40B 总参数、466.96M 可训练参数。
+训练记录中的 Loss 从首个记录 step 的 0.0916 下降到 step 9,999 的 0.0274，下降约 70.1%。按 200-step 窗口平滑后，后半程进入较低且变化较慢的区间。step 9,923 曾出现一次孤立尖峰（Loss 0.2189，Gradient Norm 22.268），下一步恢复到相邻步骤附近。详见[方法与训练记录](docs/method.md)。
 
-训练目标是基于演示数据的监督式 Flow Matching，**不是强化学习微调**；训练过程中没有使用仿真 reward 更新策略。详见[方法说明](docs/method.md)。
+![每 1000 步平均训练 Loss](media/figures/training_loss_by_1k_steps.svg)
 
-## 闭环评估
+这里的准确描述是 **LoRA-enabled 配置**，不能将其简化成“只有 LoRA 低秩矩阵参与训练”；实际更新参数由配置中的 trainable/freeze filter 决定。本次是基于演示数据的监督式 Flow Matching，不是在线强化学习。
 
-初始比较使用 libero_spatial（10 个任务）。Base 和 Fine-tuned 应采用匹配的任务顺序、初始状态索引、seed、图像预处理、动作执行/重规划设置和 episode 步数上限。
+## 闭环评测协议
 
-- Scene/agent-view 与 Wrist 两路图像都作为策略输入。
-- 仿真图像以 256×256 渲染，再 resize 到 224×224 作为策略输入。
-- 每个 episode 记录为 success、timeout 或 error；运行异常单独统计。
-- 保存 episode 级、任务级 CSV/JSON 汇总以及精选成功/失败视频。
+- 五个 Suite：Spatial、Object、Goal、LIBERO-10、LIBERO-90。
+- 每个任务 5 次尝试：共 130 个任务、650 个 episode。
+- Seed：7；输入图像 resize 到 224 × 224。
+- Action chunk horizon：10；每执行 5 个动作后重新规划。
+- 初始等待：10 steps。
+- Scene/agent-view 与 Wrist 两路观测均输入策略；精选录像包含两个视角。
+- Episode 结果分为 success、timeout、error。650 次尝试均有有效结果，其中 416 次超时、0 次执行错误。
 
-### 实验结果
+本次归档包含 362 个 MP4 文件，对应 181 个被选中的 episode（71 个成功、110 个超时），分别保存 Scene 和 Wrist 视角；并非每个 episode 都有录像。详见[完整结果分析](docs/results_analysis.md)和[评测协议](docs/evaluation_protocol.md)。
 
-| 模型 | Episode 数 | 成功次数 | 成功率 |
-|---|---:|---:|---:|
-| Base π0.5 | 待评估 | — | — |
-| Fine-tuned π0.5 | 待评估 | — | — |
+## 复现与产物
 
-匹配评估完成前，不宣称微调带来性能提升。发布结果时同时报告样本量和逐任务结果。
+本仓库是围绕上游 OpenPI 与 LIBERO 项目的实验记录和文档，不是它们的替代品或完整分支。8.9 GB 模型 checkpoint、原始数据集和完整视频归档不提交到此仓库。Checkpoint 单独保存在训练服务器；公开仓库只保存经过核对的摘要和轻量图表。
 
-## 范围与局限
+策略服务与 LIBERO 客户端分开运行，具体环境和渲染记录见[环境配置](docs/environment.md)。results/ 下的 CSV 摘要由完整评测记录整理得到。
 
-- 微调不保证改善每一个 LIBERO 任务。
-- Flow Matching loss 下降不等同于闭环成功率提高。
-- 小规模评估适合探索；更强结论需要更大规模、条件匹配的实验。
-- 不上传 checkpoint、原始数据集、凭据、私人机器信息或未经审核的第三方代码。
+## 局限性
+
+- 当前 10K、batch size 16 checkpoint 没有同条件 Base 策略评测，不能将本次结果表述为相对 Base 的性能提升。
+- 每个任务仅有五次尝试，任务级成功率粒度较粗，任务排名只作描述性参考。
+- 总体 Wilson 区间（32.4%–39.8%）是 episode 级二项近似区间，没有建模同一任务内多次尝试的相关性。
+- Timeout 表示任务未能在对应步数上限内完成；仅凭 timeout 标签不能判断根因是感知、定位、抓取、接触、轨迹执行还是规划。
+- 训练 Loss 下降不保证闭环成功率同步提高。
 
 ## 参考项目
 
@@ -68,4 +88,4 @@
 
 ## License
 
-暂未添加 License。项目代码、上游代码、模型权重和 benchmark 资源可能受不同许可约束，核对后再决定。
+尚未添加 License。项目文档与派生结果摘要、上游源代码、模型权重、数据集和 benchmark 资源可能分别受到不同许可约束，需遵守各自条款。
