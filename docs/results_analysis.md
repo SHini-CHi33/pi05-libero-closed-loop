@@ -87,7 +87,7 @@ No matched Base π0.5 evaluation is included for this 10K, batch-size-16 checkpo
 
 ## 7. Training and closed-loop interpretation
 
-The training CSV records loss falling from 0.0916 to 0.0274 over 10,000 steps (about 70.1%). This demonstrates lower supervised training objective values, not a direct measure of closed-loop improvement. The wide differences among suite success rates reinforce the need to inspect task-level failures and run matched baselines before making comparative claims.
+The training CSV records loss falling from 0.0916 to 0.0274 over 10,000 steps (about 70.1%). The repository now includes the [original per-step loss curve](../media/figures/training_loss_10k_actual.svg), containing all 10,000 recorded loss values and the original 50-step moving average. This demonstrates lower supervised training objective values, not a direct measure of closed-loop improvement. The wide differences among suite success rates reinforce the need to inspect task-level failures and run matched baselines before making comparative claims.
 
 ## 8. Next experiments
 

@@ -37,9 +37,9 @@ The model uses LoRA-enabled variants together with a configured trainable/freeze
 | Relative reduction from first to final logged loss | about 70.1% |
 | Checkpoint identifier | base_lora_full_libero_bs16_10k_xla0_20261203_222120 / step 9999 |
 
-The loss curve decreases sharply in the early phase and changes more slowly in the later phase. The mean loss by 1,000-step segment is provided in the repository figure. One isolated event appears at step 9,923 (loss 0.2189; gradient norm 22.268); the following step returns to the surrounding range. This single event is not, by itself, evidence of sustained divergence.
+The figure plots all 10,000 raw per-step loss values from the original training CSV and the original 50-step moving average. It decreases sharply in the early phase and changes more slowly in the later phase. The mean loss by 1,000-step segment is provided in the repository figure. One isolated event appears at step 9,923 (loss 0.2189; gradient norm 22.268); the following step returns to the surrounding range. This single event is not, by itself, evidence of sustained divergence.
 
-![Mean training loss by 1,000-step segment](../media/figures/training_loss_by_1k_steps.svg)
+![Actual per-step training loss with a 50-step moving average](../media/figures/training_loss_10k_actual.svg)
 
 ## Flow Matching objective
 
