@@ -1,111 +1,83 @@
-# π0.5 Fine-Tuning and Closed-Loop Evaluation on LIBERO
+# π0.5 LoRA Fine-Tuning and Closed-Loop Evaluation on LIBERO
 
-**Demonstration-based adaptation of a pretrained Vision-Language-Action policy, followed by controlled closed-loop evaluation in simulation.**
+**Demonstration-based adaptation of a pretrained Vision-Language-Action policy, followed by multi-suite closed-loop evaluation in simulation.**
 
-[中文说明](README_zh.md) · [Method](docs/method.md) · [Evaluation protocol](docs/evaluation_protocol.md) · [Environment](docs/environment.md)
+[中文说明](README_zh.md) · [Method](docs/method.md) · [Evaluation protocol](docs/evaluation_protocol.md) · [Results analysis](docs/results_analysis.md) · [Environment](docs/environment.md)
 
-> **Status:** The 30,000-step fine-tuning run is complete. The LIBERO evaluation and recording pipeline is prepared; matched Base-versus-Fine-tuned evaluation is in progress. Success-rate results will be published only after the corresponding episodes have completed and been checked.
+> **Status: five-suite evaluation completed.** The current fine-tuned checkpoint was evaluated on Spatial, Object, Goal, LIBERO-10 and LIBERO-90: 130 tasks, 650 episodes, 234 successes (36.0%), 416 timeouts and zero recorded execution errors.
 
-## Research question
+## Project question
 
-Does fine-tuning a pretrained π0.5 policy on LIBERO demonstrations improve its **closed-loop manipulation success rate**?
+This project studies demonstration-based fine-tuning of pretrained π0.5 on LIBERO and evaluates the resulting policy through closed-loop robot interaction in simulation. The primary evidence is task completion under a recorded evaluation protocol; training loss is reported separately and is not treated as a proxy for success rate.
 
-- **Base:** pretrained π0.5 checkpoint.
-- **Fine-tuned:** π0.5 after demonstration-based fine-tuning on LIBERO.
+This repository documents one fine-tuned run. **It does not contain a matched Base π0.5 evaluation for this 10K checkpoint**, so the reported results do not establish a causal improvement over the pretrained model.
 
-The comparison measures task completion in simulation, not training loss alone. The Base policy uses the same LIBERO observation/action normalization pipeline as the fine-tuned policy; its model weights remain the pretrained checkpoint.
+## Results at a glance
 
-## Pipeline
+| Suite | Tasks | Episodes | Successes | Timeouts | Errors | Success rate |
+|---|---:|---:|---:|---:|---:|---:|
+| LIBERO-Spatial | 10 | 50 | 25 | 25 | 0 | 50.0% |
+| LIBERO-Object | 10 | 50 | 42 | 8 | 0 | **84.0%** |
+| LIBERO-Goal | 10 | 50 | 36 | 14 | 0 | 72.0% |
+| LIBERO-10 | 10 | 50 | 20 | 30 | 0 | 40.0% |
+| LIBERO-90 | 90 | 450 | 111 | 339 | 0 | 24.7% |
+| **All five suites** | **130** | **650** | **234** | **416** | **0** | **36.0%** |
 
-```text
-LIBERO demonstrations
-        |
-        v
-π0.5 demonstration-based fine-tuning (Flow Matching, 30K steps)
-        |
-        v
-Fine-tuned policy checkpoint
-        |
-        +-----------------------------+
-        |                             |
-        v                             v
-Pretrained Base policy        Fine-tuned policy
-        |                             |
-        +--------------+--------------+
-                       |
-                       v
-             LIBERO closed-loop rollout
-             MuJoCo / Robosuite
-                       |
-                       v
-         Episode records, task summaries,
-                  selected videos
-```
+The episode-weighted five-suite success rate is 36.0%. The first four suites alone have 123/200 successes (61.5%); this is a subset result, not the complete benchmark result. LIBERO-90 accounts for 450/650 episodes and 339/416 timeouts, so it has a large effect on the overall aggregate.
 
-## Fine-tuning snapshot
+![Suite-level success rates](media/figures/suite_success_rates.svg)
 
-| Item | Configuration |
+Across 130 tasks (five trials per task), 59 tasks had 0/5 successes, 20 had 5/5 successes, and the remaining 51 had between one and four successes. The per-task resolution is therefore coarse (20 percentage points per trial).
+
+![Distribution of task success counts](media/figures/task_success_distribution.svg)
+
+## Fine-tuning setup
+
+| Item | Recorded configuration |
 |---|---|
-| Base model | π0.5 |
+| Base policy | π0.5 |
 | Dataset | physical-intelligence/libero |
+| Fine-tuning | LoRA-enabled OpenPI configuration |
 | PaliGemma variant | gemma_2b_lora |
 | Action Expert variant | gemma_300m_lora |
-| Training steps | **30,000** |
-| Batch size | **1** |
-| Action horizon | **10** |
-| Warmup steps | **10,000** |
-| Configured peak / decay LR | 5e-5 |
-| EMA | Disabled |
+| Training steps | **10,000** |
+| Batch size | **16** |
+| Action horizon | 10 |
+| Model action dimension | 32 |
+| Accelerator | 1 × NVIDIA A100 40GB |
+| Training objective | Supervised Flow Matching on demonstrations |
 
-This is a **LoRA-enabled** configuration. The configured freeze filter determines trainable parameters; this run must not be described as training only the low-rank adapter matrices. A shape-only parameter count recorded for this configuration was approximately 3.40B total / 466.96M trainable parameters.
+The recorded training loss decreased from 0.0916 at the first logged step to 0.0274 at step 9,999 (about 70.1%). The 200-step-smoothed curve enters a lower, slower-changing regime in the latter half of training. One isolated spike was recorded at step 9,923 (loss 0.2189, gradient norm 22.268); the next step returned to the surrounding range. See [method and training notes](docs/method.md).
 
-The objective is supervised Flow Matching on demonstrations, **not reinforcement-learning fine-tuning**. No simulator reward was used to update the policy during this training run. See [method](docs/method.md).
+![Mean training loss by 1,000-step segment](media/figures/training_loss_by_1k_steps.svg)
 
-## Closed-loop evaluation
+This is a **LoRA-enabled** configuration, not a claim that only the low-rank adapter matrices were trainable. The configured trainable filter also determines which parameters are updated. The training objective is demonstration-supervised Flow Matching, not online reinforcement learning.
 
-The initial comparison targets libero_spatial (10 tasks). Base and Fine-tuned runs should use matched task order, initial-state indices, seed, image preprocessing, action/replanning settings and episode limits.
+## Closed-loop evaluation protocol
 
-- Both Scene/agent-view and Wrist observations are policy inputs.
-- Simulator images are rendered at 256×256 and resized to 224×224 for policy input.
-- Episode outcomes are success, timeout or error. Runtime errors are reported separately.
-- The evaluation pipeline records episode-level and task-level CSV/JSON summaries and selected success/failure videos.
+- Five suites: Spatial, Object, Goal, LIBERO-10 and LIBERO-90.
+- 5 trials per task: 130 tasks and 650 attempted episodes.
+- Seed: 7; image input resized to 224 × 224.
+- Action chunk horizon: 10; replanning interval: 5 executed actions.
+- Initial wait: 10 steps.
+- Scene/agent-view and Wrist observations were supplied to the policy. Selected recordings include both views.
+- Outcomes are success, timeout or error. All 650 attempts were recorded as valid; there were 416 timeouts and zero execution errors.
 
-See [evaluation protocol](docs/evaluation_protocol.md).
+The evaluation archive contains 362 MP4 files: paired Scene and Wrist recordings for 181 selected episodes (71 successes and 110 timeouts). This is a selected subset, not a recording of every episode. See the [full results analysis](docs/results_analysis.md) and [evaluation protocol](docs/evaluation_protocol.md).
 
-### Results
+## Reproduction and artifacts
 
-| Model | Episodes | Successes | Success rate |
-|---|---:|---:|---:|
-| Base π0.5 | Pending | — | — |
-| Fine-tuned π0.5 | Pending | — | — |
+This repository is an experiment record and documentation layer around the upstream OpenPI and LIBERO projects; it is not a fork or replacement for either codebase. The 8.9 GB model checkpoint, raw dataset and complete video archive are not committed here. The checkpoint is retained separately on the training server; public repository artifacts contain reviewed summaries and compact figures only.
 
-No improvement claim is made before matched evaluation runs are complete. Report sample counts and task-wise results alongside aggregate rates.
+See [environment notes](docs/environment.md) for the separated policy-server/client setup and host-specific rendering notes. The CSV summaries in results/ are derived from the completed evaluation records.
 
-## Repository structure
+## Limitations
 
-```text
-README.md
-README_zh.md
-docs/
-  method.md
-  evaluation_protocol.md
-  environment.md
-results/README.md
-media/README.md
-```
-
-Project-specific source files will be added after extracting the minimal changes from the working OpenPI checkout and reviewing upstream licensing and third-party notices. This repository is not a replacement for OpenPI or LIBERO.
-
-## Reproduction overview
-
-Run the OpenPI policy server and LIBERO client as separate processes. For each run, record the run name, checkpoint, task suite, seed and trial count; preserve episodes.csv, per_task.csv and summary.json. Exact commands are documented in [environment notes](docs/environment.md) and will be synchronized with the sanitized scripts committed here.
-
-## Scope and limitations
-
-- Fine-tuning does not necessarily improve every LIBERO task.
-- A lower Flow Matching loss does not prove higher closed-loop success.
-- Small evaluation batches are exploratory; larger matched runs are needed for stronger conclusions.
-- Do not upload checkpoints, raw datasets, credentials, private machine details or unreviewed third-party code.
+- No matched Base-policy evaluation is included for this 10K, batch-size-16 checkpoint. The results must not be presented as a measured Base-to-fine-tuned gain.
+- Five trials per task give coarse task-level estimates. Task rankings are descriptive, not statistically conclusive.
+- The overall Wilson interval (32.4%–39.8%) is an episode-level binomial approximation; it does not account for dependence among trials within the same task.
+- A timeout shows that the task was not completed within its configured step limit. It does not, by itself, identify whether the cause was perception, localization, grasping, contact, trajectory execution or planning.
+- A lower training loss does not guarantee higher closed-loop success.
 
 ## References
 
@@ -116,4 +88,4 @@ Run the OpenPI policy server and LIBERO client as separate processes. For each r
 
 ## License
 
-No license has been added yet. Project code, upstream code, model weights and benchmark assets may have different licensing terms; a license will be selected after review.
+No license has been added yet. Project documentation and derived result summaries are distinct from upstream source code, model weights, datasets and benchmark assets; their respective licensing terms must be respected.
