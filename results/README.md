@@ -1,24 +1,23 @@
 # Results
 
-Store only reviewed, non-sensitive summaries here.
+This directory contains compact, reviewed result summaries for the completed 10K-step, batch-size-16 fine-tuned π0.5 run.
 
-- episodes.csv — episode-level outcomes.
-- per_task.csv — task-wise success and episode counts.
-- summary.json — run-level counts and aggregate success rate.
+## Files
 
-Suggested organization:
+- suite_summary_5suite.csv — five-suite episode counts, success rates and descriptive Wilson intervals.
+- task_success_distribution.csv — number of tasks grouped by their number of successes out of five trials.
 
-```text
-results/
-└── libero_spatial/
-    ├── base_spatial_n050/
-    │   ├── episodes.csv
-    │   ├── per_task.csv
-    │   └── summary.json
-    └── finetuned_spatial_n050/
-        ├── episodes.csv
-        ├── per_task.csv
-        └── summary.json
-```
+## Headline result
 
-Cross-check aggregate counts against episode records. Report execution errors separately. Do not upload raw datasets, simulator state dumps or private machine logs.
+Across Spatial, Object, Goal, LIBERO-10 and LIBERO-90:
+
+- 130 tasks, 650 episodes.
+- 234 successes, 416 timeouts, 0 recorded execution errors.
+- Episode-weighted aggregate success rate: 36.0%.
+- First four suites only: 123/200 = 61.5%. This is a subset, not the five-suite aggregate.
+
+## Data handling
+
+The full local archive contains episode-level records, per-task CSV files, summary JSON files and selected videos. The complete archive is retained outside this repository because it includes hundreds of video files. Do not publish private host paths, raw datasets, simulator state dumps or model checkpoints.
+
+All task-level rates use five trials and therefore change in 20-percentage-point increments. The Wilson intervals are descriptive episode-level approximations and do not account for within-task dependence. A matched Base evaluation for the current 10K checkpoint is not present; do not claim a measured improvement over Base from these files alone.
