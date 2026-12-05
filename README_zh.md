@@ -69,11 +69,11 @@
 
 ## 代表性闭环视频
 
-仓库加入了 **LIBERO-90 Task 07：打开柜子的上层抽屉** 的两段 12 秒 Scene/Wrist 并排视角片段：
+仓库现已加入 **LIBERO-90 Task 07：打开柜子的上层抽屉** 的四个原始视角视频，没有缩放或重新编码：
 
 | 成功案例 | 超时案例 |
 |---|---|
-| [Episode 04 · 初始状态 4 · 258/400 步](media/videos/libero90_task07_open_top_drawer_success.mp4) | [Episode 00 · 初始状态 0 · 400/400 步](media/videos/libero90_task07_open_top_drawer_timeout.mp4) |
+| Episode 04 · 初始状态 4 · 258/400 步<br>[Scene · 224×224 · 10 fps · 25.8 秒](media/videos/libero90_task07_open_top_drawer_success_scene.mp4) · [Wrist](media/videos/libero90_task07_open_top_drawer_success_wrist.mp4) | Episode 00 · 初始状态 0 · 400/400 步<br>[Scene · 224×224 · 10 fps · 40 秒](media/videos/libero90_task07_open_top_drawer_timeout_scene.mp4) · [Wrist](media/videos/libero90_task07_open_top_drawer_timeout_wrist.mp4) |
 
 两段视频属于同一任务，但初始状态不同，不构成严格配对对照。Task 07 本轮总体为 1/5 成功。超时只表示在 400 个 control steps 内未达到成功条件，不能单凭视频确定具体物理失败原因。详见[视频来源与说明](media/videos/README.md)。
 
