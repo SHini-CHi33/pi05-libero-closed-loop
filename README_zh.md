@@ -23,6 +23,8 @@
 | LIBERO-90 | 90 | 450 | 111 | 339 | 0 | 24.7% |
 | **五个 Suite 合计** | **130** | **650** | **234** | **416** | **0** | **36.0%** |
 
+[130 个任务完整结果 CSV](results/per_task_results_5trials.csv) · [Suite 汇总 CSV](results/suite_summary_5suite.csv) · [任务分布 CSV](results/task_success_distribution.csv) · [训练 Loss 分段均值](results/training_loss_1k_segment_mean.csv)
+
 五个 Suite 按 episode 加权后的总体成功率为 36.0%。前四个 Suite 的子集结果为 123/200（61.5%），不能将其称为五 Suite 完整结果。LIBERO-90 占全部 episode 的 450/650，且贡献了 416 次超时中的 339 次，因此对总体加权结果影响很大。
 
 ![五个 Suite 成功率](media/figures/suite_success_rates.svg)
