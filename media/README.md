@@ -1,14 +1,17 @@
 # Media
 
-Keep a small, reviewed selection of demonstration videos and figures here.
+This directory contains compact, reviewed figures for the completed 10K-step, batch-size-16 evaluation.
 
-```text
-media/
-├── base/
-├── finetuned/
-└── figures/
-```
+## Figures
 
-Recommended visuals: one representative Base success, one Fine-tuned success, a representative failure and a task-wise success-rate chart after evaluation is complete.
+- figures/suite_success_rates.svg — success rate for each of the five LIBERO suites.
+- figures/task_success_distribution.svg — distribution of task-level outcomes across 130 tasks.
+- figures/training_loss_by_1k_steps.svg — mean training loss in 1,000-step segments.
 
-Keep videos short and compressed. Videos are illustrative evidence, not a substitute for episode-level records. Do not upload private simulator data, credentials or media that is not approved for public release.
+The charts are derived from the CSV summary and recorded training-loss data. Their source values and limitations are documented in [the results analysis](../docs/results_analysis.md).
+
+## Videos
+
+The complete local evaluation archive contains selected Scene/Wrist recordings for 181 episodes (362 MP4 files). The full video set is not mirrored into this repository to keep the project lightweight. Add only short, reviewed, approved examples here after checking that no private simulator data or identifying information is included.
+
+Videos are illustrative evidence, not a substitute for episode-level records. Do not upload credentials, private machine details, raw datasets or unreviewed third-party media.

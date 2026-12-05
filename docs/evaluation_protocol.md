@@ -1,14 +1,41 @@
 # Closed-Loop Evaluation Protocol
 
-## Goal and benchmark
+## Goal and completed run
 
-Compare pretrained Base π0.5 and LIBERO-demonstration-fine-tuned π0.5 under matched simulation conditions. The initial suite is libero_spatial (10 tasks). The primary outcome is task success, not training loss.
+Evaluate the fine-tuned π0.5 checkpoint in LIBERO simulation using a consistent policy-server/client setup. The completed run covers five suites:
 
-For each run, record the model label, run name, task ID, trial/initial-state index, seed, checkpoint identifier, attempted/valid episode counts, successes, timeouts, errors, episode length and wall-clock duration when available.
+- libero_spatial: 10 tasks
+- libero_object: 10 tasks
+- libero_goal: 10 tasks
+- libero_10: 10 tasks
+- libero_90: 90 tasks
 
-## Controlled variables
+Each task was attempted 5 times, for 130 tasks and 650 episodes total.
+
+**Important scope note:** the archived run contains the fine-tuned policy only. It does not contain a matched Base π0.5 evaluation for this 10K, batch-size-16 checkpoint. Therefore, this run measures the fine-tuned policy's absolute performance under the recorded protocol; it does not establish a Base-to-fine-tuned improvement.
+
+## Recorded settings
+
+| Setting | Value |
+|---|---|
+| Checkpoint run | base_lora_full_libero_bs16_10k_xla0_20261203_222120 |
+| Training step | 9,999 |
+| Trials per task | 5 |
+| Seed | 7 |
+| Input resize | 224 × 224 |
+| Action horizon | 10 |
+| Replanning interval | 5 executed actions |
+| Initial wait | 10 steps |
+| Wrist observations | Enabled as policy input |
+| Video views | Selected Scene and Wrist recordings |
+| Rendering backend in recorded run | OSMesa |
+
+A common seed supports reproducibility but does not guarantee bit-for-bit identical simulator states by itself. For future Base/Fine-tuned comparisons, pair the same task and initial-state index, use the same seed and reset procedure, and record the client code revision.
+
+## Controlled variables for future comparisons
 
 Base and Fine-tuned runs should match on:
+
 1. Task suite, task order and per-task initial-state indices.
 2. Environment seed and reset procedure.
 3. Camera settings, image rotation and resize behavior.
@@ -17,52 +44,56 @@ Base and Fine-tuned runs should match on:
 6. Per-task maximum episode steps.
 7. Success detection and outcome accounting.
 
-The client supplies both Scene/agent-view and Wrist images to the policy. Simulator images are rendered at 256×256 and resized to 224×224 for policy input. Disabling Wrist video recording must not remove Wrist observations from policy input.
-
-The current client uses a 10-step initial wait and replans every 5 executed actions. Confirm the exact script revision used for each run.
-
-### Seeds and initial states
-
-A shared seed supports reproducibility but does not prove bit-for-bit identical simulator states by itself. Pair the same task and initial-state index, use the same seed and record reset behavior. Different policies are expected to produce different trajectories after initialization.
+The client supplies both Scene/agent-view and Wrist images to the policy. Simulator images are resized to 224 × 224 for policy input. Disabling Wrist video recording must not remove Wrist observations from policy input.
 
 ## Outcome definitions
 
 - **success:** the environment's task-success predicate is satisfied.
-- **timeout:** the episode reaches the configured step limit without success.
+- **timeout:** the episode reaches its configured step limit without success.
 - **error:** an exception or infrastructure/runtime failure interrupts execution.
 
-Report errors separately. For valid episodes:
+For valid episodes:
 
-$$ Success\ Rate = N_{success}/(N_{success}+N_{timeout}) $$
+$$
+\text{Success Rate} = \frac{N_{success}}{N_{success}+N_{timeout}}.
+$$
 
-Also publish attempted episodes and errors, so excluding execution errors cannot make a run appear artificially strong.
+Always report attempted episodes and errors separately. A zero-error run is not the same as a 100%-success run.
 
-## Outputs
+## Completed results
 
-- episodes.csv — one record per episode.
-- per_task.csv — task-wise summary.
-- summary.json — run-level summary.
-- Selected videos — first success and first normal timeout/failure per task, with optional Wrist-camera video.
+| Suite | Tasks | Attempted | Valid | Successes | Timeouts | Errors | Success rate |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| libero_spatial | 10 | 50 | 50 | 25 | 25 | 0 | 50.0% |
+| libero_object | 10 | 50 | 50 | 42 | 8 | 0 | 84.0% |
+| libero_goal | 10 | 50 | 50 | 36 | 14 | 0 | 72.0% |
+| libero_10 | 10 | 50 | 50 | 20 | 30 | 0 | 40.0% |
+| libero_90 | 90 | 450 | 450 | 111 | 339 | 0 | 24.7% |
+| **All suites** | **130** | **650** | **650** | **234** | **416** | **0** | **36.0%** |
 
-Keep model runs in separate unique directories; never overwrite previous runs. Video selection must not alter the images passed to the policy.
+The first four suites alone yield 123/200 = 61.5%; this subset must not be reported as the five-suite aggregate. LIBERO-90 contributes 450/650 episodes and 339/416 timeouts.
+
+The overall Wilson 95% interval is 32.4%–39.8% using an episode-level binomial approximation. This interval does not model dependence among repeated trials within the same task.
+
+See [suite summaries](../results/suite_summary_5suite.csv), [task-success distribution](../results/task_success_distribution.csv) and [detailed analysis](results_analysis.md).
+
+## Video and record outputs
+
+The local evaluation archive contains:
+
+- 650 episode records across the five suites.
+- 130 task-level summaries.
+- 5 suite-level summary JSON files.
+- 362 MP4 files: Scene/Wrist pairs for 181 selected episodes (71 successes and 110 timeouts).
+
+The video collection is a selected subset, not one video pair per episode. The full archive is retained outside this repository; only reviewed aggregate data and compact figures are committed here.
 
 ## Staged sample sizes
 
-| Episodes per task per model | Per model | Combined | Use |
-|---:|---:|---:|---|
-| 5 | 50 | 100 | Exploratory comparison |
-| 10 | 100 | 200 | More informative project comparison |
-| 50 | 500 | 1,000 | Larger evaluation |
+| Episodes per task per model | Per model on Spatial | Use |
+|---:|---:|---|
+| 5 | 50 | Exploratory sweep |
+| 10 | 100 | More informative project comparison |
+| 50 | 500 | Larger evaluation |
 
-A 50+50 run is useful for end-to-end validation and trend discovery, but uncertainty remains large. 100+100 is a reasonable next milestone. 500+500 is not a prerequisite for publishing the project or beginning job applications; it is a later strengthening step.
-
-Report task-wise rates and sample counts. For statistical interpretation, consider paired analysis using matched task/initial-state trials.
-
-## Reporting template
-
-| Model | Suite | Attempted | Valid | Successes | Timeouts | Errors | Success rate |
-|---|---|---:|---:|---:|---:|---:|---:|
-| Base | libero_spatial | — | — | — | — | — | Pending |
-| Fine-tuned | libero_spatial | — | — | — | — | — | Pending |
-
-Only fill values from saved summaries and cross-check them against episode-level records.
+Five trials per task are useful for an initial sweep but give coarse per-task rates in 20-point increments. More trials and matched Base/Fine-tuned runs are needed for stronger comparative claims.

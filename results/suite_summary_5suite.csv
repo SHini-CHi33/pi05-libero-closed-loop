@@ -1,0 +1,7 @@
+suite,tasks,episodes,successes,timeouts,errors,success_rate_percent,wilson95_low_percent,wilson95_high_percent,zero_success_tasks,perfect_tasks_5_of_5
+libero_spatial,10,50,25,25,0,50.0,36.6,63.4,0,2
+libero_object,10,50,42,8,0,84.0,71.5,91.7,0,4
+libero_goal,10,50,36,14,0,72.0,58.3,82.5,1,5
+libero_10,10,50,20,30,0,40.0,27.6,53.8,3,1
+libero_90,90,450,111,339,0,24.7,20.9,28.9,55,8
+all_five_suites,130,650,234,416,0,36.0,32.4,39.8,59,20
