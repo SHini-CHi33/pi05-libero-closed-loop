@@ -38,6 +38,8 @@ Each of the 130 tasks was attempted five times.
 | 2/5 | 10 | 7.7% |
 | 3/5 | 11 | 8.5% |
 | 4/5 | 17 | 13.1% |
+
+The complete per-task table is available in [per_task_results_5trials.csv](../results/per_task_results_5trials.csv).
 | 5/5 | 20 | 15.4% |
 
 - 72/130 tasks (55.4%) had at most one success.
